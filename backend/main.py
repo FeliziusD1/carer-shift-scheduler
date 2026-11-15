@@ -39,7 +39,7 @@ def list_assignments(block_id: int):
 @app.post("/assignments")
 def create_assignments(assignment: AssignmentCreate):
     with get_connection() as connection:
-        block_id_times = connection.execute("""SELECT block_start_time, block_end_time FROM coverage_blocks WHERE block_id = %s """, (
+        block_id_times = connection.execute("""SELECT block_start_time, block_end_time, block_date FROM coverage_blocks WHERE block_id = %s """, (
             assignment.block_id,
             )).fetchone()
 
@@ -56,6 +56,22 @@ def create_assignments(assignment: AssignmentCreate):
                 status_code=400,
                 detail="Assignment times must be within the coverage block",
             )
+ 
+        carer_existing_assignments = connection.execute("""
+            SELECT assignments.assignment_id, assignments.block_id,
+                   assignments.assigned_start_time, assignments.assigned_end_time,
+                   coverage_blocks.block_date
+            FROM assignments
+            JOIN coverage_blocks ON assignments.block_id = coverage_blocks.block_id
+            WHERE assignments.carer_id = %s
+        """, (assignment.carer_id,)).fetchall()
+
+        for existing_assignment in carer_existing_assignments:
+            existing_assignment_row = cast(dict, existing_assignment)
+            if existing_assignment_row["block_date"] == block_times["block_date"]:
+                if existing_assignment_row["assigned_start_time"] > block_times["block_start_time"]:
+                    pass
+
 
         rows = connection.execute(""" INSERT INTO assignments (block_id, carer_id, assigned_start_time, assigned_end_time) VALUES
         (%s, %s, %s, %s) RETURNING *""", (
@@ -64,7 +80,5 @@ def create_assignments(assignment: AssignmentCreate):
             assignment.assigned_start_time,
             assignment.assigned_end_time,
         )).fetchone()
-
-        
 
         return rows
