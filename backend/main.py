@@ -1,15 +1,16 @@
 from db import get_connection
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from datetime import time
+from typing import cast
 
 app = FastAPI()
 # API FORMS
 class AssignmentCreate(BaseModel):
     block_id: int
     carer_id: int
-    assigned_start_time: str
-    assigned_end_time: str
-
+    assigned_start_time: time
+    assigned_end_time: time
 
 
 # GET FUNCTION
@@ -38,6 +39,24 @@ def list_assignments(block_id: int):
 @app.post("/assignments")
 def create_assignments(assignment: AssignmentCreate):
     with get_connection() as connection:
+        block_id_times = connection.execute("""SELECT block_start_time, block_end_time FROM coverage_blocks WHERE block_id = %s """, (
+            assignment.block_id,
+            )).fetchone()
+
+        if block_id_times is None: 
+            raise HTTPException(status_code=404, detail="Coverage block not found")
+
+        block_times: dict = cast(dict, block_id_times)
+
+        if (
+            assignment.assigned_start_time < block_times["block_start_time"]
+            or assignment.assigned_end_time > block_times["block_end_time"]
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail="Assignment times must be within the coverage block",
+            )
+
         rows = connection.execute(""" INSERT INTO assignments (block_id, carer_id, assigned_start_time, assigned_end_time) VALUES
         (%s, %s, %s, %s) RETURNING *""", (
             assignment.block_id,
@@ -45,5 +64,7 @@ def create_assignments(assignment: AssignmentCreate):
             assignment.assigned_start_time,
             assignment.assigned_end_time,
         )).fetchone()
+
+        
 
         return rows
