@@ -9,12 +9,12 @@ function App() {
   const [selectedDate, setSelectedDate] = useState('2026-11-02')
   const [coverageBlocks, setCoverageBlocks] = useState([])
   const [carers, setCarers] = useState([])
+  const [assignments, setAssignment] = useState([])
 
   useEffect(() => {async function loadCoverageBlocks() {
     const response = await fetch( `http://127.0.0.1:8000/coverage_blocks?date=${selectedDate}`)
     const blocks = await response.json() 
     
-
     setCoverageBlocks(blocks)
     
    }
@@ -23,10 +23,19 @@ function App() {
 
   useEffect(() => {async function loadCarers() {
     const response = await fetch( 'http://127.0.0.1:8000/carers')
-    const carers = await response.json()
-    setCarers(carers)
+    const carer_data = await response.json()
+    setCarers(carer_data)
   }
     loadCarers()
+  }, [])
+
+  useEffect(() => {async function loadAssignments(){
+    const response = await fetch( 'http://127.0.0.1:8000/assignments?block_id=1')
+    const assignment_data = await response.json()
+    setAssignment(assignment_data)
+  }
+    loadAssignments()
+  
   }, [])
 
   return (
@@ -50,10 +59,21 @@ function App() {
         {coverageBlocks.map((block) => (
           <p key={block.block_id}>{block.block_label} {block.block_start_time} - {block.block_end_time} - carers required: {block.carers_required} - senior required: {block.senior_carer_required ? 'Yes': 'No'}</p>
         ))}
+
+        {carers.map((carer) => (
+          <p key={carer.carer_id}>{carer.first_name} {carer.last_name} - {carer.carer_role}</p>
+        ))}
+
+        {assignments.map((assignment) => (<p key={assignment.assignment_id}> {carers.find((carer) => carer.carer_id === assignment.carer_id)?.first_name} {assignment.carer_id} . {assignment.assigned_start_time} - {assignment.assigned_end_time} </p>
+        ))}
+
+       
+      
            
           <p>
             Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
           </p>
+        
         </div>
         <button
           type="button"
