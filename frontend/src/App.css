@@ -182,3 +182,42 @@
     border-right-color: var(--border);
   }
 }
+
+.rota-layout{
+  display: flex;
+  gap: 72px;
+}
+
+.coverage-section{
+  border: 2px 
+  solid #ccc;
+
+  padding: 16px;
+  border-radius:  20px;
+}
+
+.carers-section{
+  border: 2px
+  solid #ccc;
+
+  padding: 16px;
+  border-radius:  20px;
+}
+
+.coverage-card{
+  border: 1px
+  solid #ccc;
+  
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius:  20px;
+}
+
+.carer-card{
+  border: 1px
+  solid #ccc;
+  
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius:  20px;
+}
