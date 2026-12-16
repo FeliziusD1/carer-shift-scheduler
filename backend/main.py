@@ -104,6 +104,6 @@ def delete_assignments(assignment_id: int):
         if assignment_ID is None:
              raise HTTPException(status_code=404, detail="assignment id not found")
 
-        assignment_deletion = connection.execute("""DELETE FROM assignments WHERE assignment_id = %s """, (assignment_id,))
+        connection.execute("""DELETE FROM assignments WHERE assignment_id = %s """, (assignment_id,))
 
         return {"detail":"Assignment successfully deleted"}
