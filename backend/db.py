@@ -1,13 +1,12 @@
-import os 
+import os
 from typing import Any, cast
+
 import psycopg
-from dotenv import load_dotenv 
+from dotenv import load_dotenv
 from psycopg.rows import dict_row
 
 load_dotenv()
 
-# Gets the values from the .env file  
-# os allows for scripts to access the operating system and read files 
 
 def get_connection():
     host = os.getenv("DB_HOST")
